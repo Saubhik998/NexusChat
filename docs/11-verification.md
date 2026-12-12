@@ -35,4 +35,4 @@ The test for a rejected insert intentionally provokes one sanitized `SERVICE_UNA
 
 The release includes text messages. Attachments, emoji reactions, owner transfer, avatar upload, and broader public account safeguards are deferred. NexusChat runs as a single service process. In-memory rate limits reset on restart, and messaging uses server-side readable storage during the live window.
 
-GitHub Actions and Render/Atlas are configured. This workspace has no GitHub remote or connected Render/Atlas deployment account, so remote CI, publishing, and the cloud smoke test remain unverified.
+GitHub Actions runs the three checks in the private NexusChat repository. Consult the commit-specific workflow runs for remote results. Render and Atlas provisioning requires access to the chosen accounts, and the hosted smoke test follows deployment.

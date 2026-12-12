@@ -33,7 +33,12 @@ jobs:
         run: |
           set -euo pipefail
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          image="ghcr.io/$owner/nexuschat:sha-$GITHUB_SHA"
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -f Dockerfile.render -t "$image" .
+          package="ghcr.io/$owner/nexuschat-$GITHUB_REPOSITORY_ID"
+          image="$package:sha-$GITHUB_SHA"
+          printf '%s\n' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -f Dockerfile.render \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$image" .
           docker push "$image"
+          printf 'Published image: `%s`\n' "$image" >> "$GITHUB_STEP_SUMMARY"

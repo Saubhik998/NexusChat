@@ -18,7 +18,7 @@ Use `docker compose down` to stop the stack while retaining its database. For ac
 
 The checked-in workflows run frontend, backend, and browser integration checks on pull requests and main. Backend CI uses a real MongoDB service. Integration CI builds the Compose stack and runs both browser tests, including the full five-minute check.
 
-The publish workflow reruns those gates. After a manual dispatch confirming native and container acceptance, a passing run on `main` builds `Dockerfile.render` and pushes the image to GHCR with a commit-SHA tag. The Render deployment is a separate manual step.
+The publish workflow reruns those gates. After a manual dispatch confirming native and container acceptance, a passing run on `main` builds `Dockerfile.render` and publishes a commit-SHA tag to the repository-scoped GHCR package. The package name includes the GitHub repository ID, and the image records the source URL and commit. The workflow summary shows the complete image reference. Render deployment is a separate manual step.
 
 ## Render and MongoDB Atlas
 
