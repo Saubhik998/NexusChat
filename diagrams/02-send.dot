@@ -1,0 +1,9 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.3,label="Send and receive | Real-time path",labelloc=t,fontsize=22,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#eef2ff",color="#6366f1",fontname="Arial",margin=.16];
+edge [color="#64748b",fontname="Arial",fontsize=10];
+
+A [label="Sender emits message:send"]; Auth [shape=diamond,label="Active session and\nallowed conversation?"]; Reject [label="Reject with error",fillcolor="#fee2e2"]; Save [label="Mongo insert / idempotent retry\nexpiresAt = createdAt + 5min"]; Ack [label="Acknowledge after write"]; Notify [label="Socket invalidation to authorized users"]; R [label="Recipient fetches live history"]; D [shape=diamond,label="Still live and authorized?"]; No [label="Return no expired content",fillcolor="#fee2e2"]; Yes [label="Render + delivery/read ack",fillcolor="#dcfce7"];
+A -> Auth; Auth -> Reject [label="No"]; Auth -> Save [label="Yes"]; Save -> Ack; Save -> Notify -> R -> D; D -> No [label="No"]; D -> Yes [label="Yes"];
+
+}

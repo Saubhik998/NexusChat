@@ -1,0 +1,8 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.3,label="Local-first release pipeline",labelloc=t,fontsize=22,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#eef2ff",color="#6366f1",fontname="Arial",margin=.16];
+edge [color="#64748b",fontname="Arial",fontsize=10];
+
+A [label="Windows native + local Mongo"]; B [label="Unit / real integration / browser E2E"]; C [shape=diamond,label="All gates pass?"]; Fix [label="Fix failures",fillcolor="#fee2e2"]; D [label="Docker Compose smoke"]; E [label="GitHub frontend / backend / integration CI"]; F [label="Manual publish SHA release"]; G [label="Render single HTTPS service\nReact assets + Express + Socket.IO"]; H [shape=cylinder,label="Atlas Free cluster",fillcolor="#dcfce7"]; I [label="Real two-network smoke + rollback plan",fillcolor="#dcfce7"]; A -> B -> C; C -> Fix [label="No"]; Fix -> A; C -> D [label="Yes"]; D -> E -> F -> G; G -> H; G -> I;
+
+}

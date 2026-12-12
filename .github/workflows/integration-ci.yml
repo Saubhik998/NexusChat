@@ -1,0 +1,48 @@
+name: Integration CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXUS_MONGO_DB: nexuschat_test_compose_ci
+      COMPOSE_PROJECT_NAME: nexuschat-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start isolated stack
+        run: |
+          secret="$(openssl rand -hex 48)"
+          echo "::add-mask::$secret"
+          printf 'SESSION_SECRET=%s\n' "$secret" > .env
+          docker compose up --build --wait
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://localhost:8080
+      - if: failure()
+        run: docker compose logs --tail 150
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failure-screenshots
+          path: frontend/test-results/**/test-failed-*.png
+          if-no-files-found: ignore
+          retention-days: 5
+      - if: always()
+        run: docker compose down

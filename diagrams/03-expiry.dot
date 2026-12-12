@@ -1,0 +1,9 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.3,label="Message lifecycle | 300 seconds",labelloc=t,fontsize=22,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#eef2ff",color="#6366f1",fontname="Arial",margin=.16];
+edge [color="#64748b",fontname="Arial",fontsize=10];
+
+Stored [label="Server accepts send\nImmutable expiresAt = t+300s"]; Live [label="Live text, reply reference and receipts"]; Expire [shape=diamond,label="Server time >= expiresAt?"]; Read [label="Authorized fetch permitted"]; Hide [label="No API access; client purges content",fillcolor="#fef3c7"]; TTL [label="Mongo TTL monitor removes document\nAsynchronous; may lag",fillcolor="#dcfce7"];
+Stored -> Live -> Expire; Expire -> Read [label="No"]; Read -> Expire [label="Later"]; Expire -> Hide [label="Yes"]; Hide -> TTL;
+
+}

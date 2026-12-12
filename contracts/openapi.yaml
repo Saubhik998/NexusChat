@@ -1,0 +1,1868 @@
+openapi: "3.1.0"
+info:
+  title: "NexusChat HTTP API"
+  version: "1.0.0"
+  description: "Text messaging release. Dates and serverNow use UTC. Unsafe requests require the configured Origin and a token from /api/auth/csrf. The client must retain the session cookie issued by that endpoint. Message mutations and receipts use the Socket.IO contract."
+servers:
+  -
+    url: "/"
+    description: "Same-origin API and WebSocket workspace"
+paths:
+  /api/auth/csrf:
+    get:
+      operationId: "getCsrf"
+      summary: "Issue a session-bound token"
+      security: []
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Token"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/auth/register:
+    post:
+      operationId: "register"
+      summary: "Create an account and regenerate the session"
+      security: []
+      parameters:
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Register"
+      responses:
+        "201":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Session"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/auth/login:
+    post:
+      operationId: "login"
+      summary: "Authenticate and regenerate the session"
+      security: []
+      parameters:
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Session"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/auth/logout:
+    post:
+      operationId: "logout"
+      summary: "Revoke the session and disconnect its sockets"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          $ref: "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    type: "object"
+                    additionalProperties: false
+                    properties: {}
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/auth/me:
+    get:
+      operationId: "getProfile"
+      summary: "Read the current profile"
+      security:
+        -
+          sessionCookie: []
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Profile"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/profile:
+    patch:
+      operationId: "updateProfile"
+      summary: "Set display name and presence preferences"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Profile"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/users/find:
+    get:
+      operationId: "findUser"
+      summary: "Find an account by exact normalized username"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "username"
+          in: "query"
+          required: true
+          schema:
+            $ref: "#/components/schemas/Username"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Person"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/contacts:
+    get:
+      operationId: "listContacts"
+      summary: "List contacts and requests"
+      security:
+        -
+          sessionCookie: []
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/Contact"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/contacts/requests:
+    post:
+      operationId: "requestContact"
+      summary: "Send a contact request"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserReference"
+      responses:
+        "201":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/contacts/{id}/accept:
+    post:
+      operationId: "acceptContact"
+      summary: "Accept a contact relationship"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/contacts/{id}/decline:
+    post:
+      operationId: "declineContact"
+      summary: "Decline a contact relationship"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/contacts/{id}/block:
+    post:
+      operationId: "blockContact"
+      summary: "Block a contact relationship"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/contacts/{id}/unblock:
+    post:
+      operationId: "unblockContact"
+      summary: "Unblock a contact relationship"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations:
+    get:
+      operationId: "listConversations"
+      summary: "List authorized conversations with live previews and unread counts"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "limit"
+          in: "query"
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 10
+            default: 10
+        -
+          name: "cursor"
+          in: "query"
+          schema:
+            type: "string"
+            maxLength: 100
+            pattern: "^[A-Za-z0-9_-]+$"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ConversationPage"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/invites:
+    get:
+      operationId: "listInvites"
+      summary: "List active invitations addressed to the current user"
+      security:
+        -
+          sessionCookie: []
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/Invite"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/direct:
+    post:
+      operationId: "openDirect"
+      summary: "Open or create a conversation for an accepted contact"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserReference"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/groups:
+    post:
+      operationId: "createGroup"
+      summary: "Create a group with the current user as owner"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Group"
+      responses:
+        "201":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/{id}:
+    get:
+      operationId: "getConversation"
+      summary: "Read authorized conversation details"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Thread"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+    patch:
+      operationId: "updateConversation"
+      summary: "Rename a group or update the current user's mute setting"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupUpdate"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/{id}/invites:
+    post:
+      operationId: "inviteMember"
+      summary: "Invite an accepted contact"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserReference"
+      responses:
+        "201":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/{id}/accept:
+    post:
+      operationId: "acceptInvite"
+      summary: "Accept a group invitation"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/{id}/decline:
+    post:
+      operationId: "declineInvite"
+      summary: "Decline a group invitation"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/{id}/members/{userId}:
+    delete:
+      operationId: "removeMember"
+      summary: "Remove an eligible member or leave a group"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          name: "userId"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+    patch:
+      operationId: "setMemberRole"
+      summary: "Set a non-owner member's role"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          name: "userId"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleUpdate"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Identifier"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /api/conversations/{id}/messages:
+    get:
+      operationId: "listMessages"
+      summary: "List live messages with newest-first keyset pagination"
+      security:
+        -
+          sessionCookie: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+        -
+          name: "limit"
+          in: "query"
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 50
+            default: 50
+        -
+          name: "cursor"
+          in: "query"
+          schema:
+            type: "string"
+            maxLength: 100
+            pattern: "^[A-Za-z0-9_-]+$"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/MessagePage"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "400":
+          $ref: "#/components/responses/Http400"
+        "401":
+          $ref: "#/components/responses/Http401"
+        "403":
+          $ref: "#/components/responses/Http403"
+        "404":
+          $ref: "#/components/responses/Http404"
+        "409":
+          $ref: "#/components/responses/Http409"
+        "413":
+          $ref: "#/components/responses/Http413"
+        "422":
+          $ref: "#/components/responses/Http422"
+        "429":
+          $ref: "#/components/responses/Http429"
+        "503":
+          $ref: "#/components/responses/Http503"
+  /health/live:
+    get:
+      operationId: "liveness"
+      summary: "Probe the running process"
+      security: []
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    type: "object"
+                    additionalProperties: false
+                    required: ["live"]
+                    properties:
+                      live:
+                        type: "boolean"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+  /health/ready:
+    get:
+      operationId: "readiness"
+      summary: "Probe the MongoDB connection"
+      security: []
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            Cache-Control:
+              schema:
+                type: "string"
+                const: "no-store"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                additionalProperties: false
+                required: ["data","serverNow"]
+                properties:
+                  data:
+                    type: "object"
+                    additionalProperties: false
+                    required: ["ready"]
+                    properties:
+                      ready:
+                        type: "boolean"
+                  serverNow:
+                    type: "string"
+                    format: "date-time"
+        "503":
+          $ref: "#/components/responses/Http503"
+components:
+  securitySchemes:
+    sessionCookie:
+      type: "apiKey"
+      in: "cookie"
+      name: "nexus.sid"
+  parameters:
+    Csrf:
+      name: "X-CSRF-Token"
+      in: "header"
+      required: true
+      schema:
+        type: "string"
+  responses:
+    Http400:
+      description: "Invalid request"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Http401:
+      description: "Authentication required or invalid credentials"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Http403:
+      description: "Origin, CSRF, or permission check failed"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Http404:
+      description: "Missing or inaccessible resource"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Http409:
+      description: "Conflict"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Http413:
+      description: "Payload too large"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Http422:
+      description: "Domain limit reached"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Http429:
+      description: "Rate limited"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Http503:
+      description: "Service unavailable"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    ObjectId:
+      type: "string"
+      pattern: "^[0-9a-fA-F]{24}$"
+    Username:
+      type: "string"
+      pattern: "^[a-z0-9_]{3,24}$"
+    Role:
+      type: "string"
+      enum: ["Owner","Admin","Member"]
+    Person:
+      type: "object"
+      additionalProperties: false
+      required: ["id","username","displayName"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        username:
+          $ref: "#/components/schemas/Username"
+        displayName:
+          type: "string"
+          minLength: 1
+          maxLength: 60
+    VisiblePerson:
+      type: "object"
+      additionalProperties: false
+      required: ["id","username","displayName"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        username:
+          $ref: "#/components/schemas/Username"
+        displayName:
+          type: "string"
+          minLength: 1
+          maxLength: 60
+        online:
+          type: "boolean"
+        lastSeenAt:
+          type: "string"
+          format: "date-time"
+    Member:
+      type: "object"
+      additionalProperties: false
+      required: ["id","username","displayName","role"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        username:
+          $ref: "#/components/schemas/Username"
+        displayName:
+          type: "string"
+          minLength: 1
+          maxLength: 60
+        role:
+          $ref: "#/components/schemas/Role"
+    Profile:
+      type: "object"
+      additionalProperties: false
+      required: ["id","username","displayName","presenceEnabled","lastSeenEnabled"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        username:
+          $ref: "#/components/schemas/Username"
+        displayName:
+          type: "string"
+          minLength: 1
+          maxLength: 60
+        presenceEnabled:
+          type: "boolean"
+        lastSeenEnabled:
+          type: "boolean"
+    Register:
+      type: "object"
+      additionalProperties: false
+      required: ["username","displayName","email","password"]
+      properties:
+        email:
+          type: "string"
+          format: "email"
+          maxLength: 254
+        password:
+          type: "string"
+          format: "password"
+          minLength: 12
+          maxLength: 128
+        username:
+          $ref: "#/components/schemas/Username"
+        displayName:
+          type: "string"
+          minLength: 1
+          maxLength: 60
+        registrationCode:
+          type: "string"
+          maxLength: 128
+    Login:
+      type: "object"
+      additionalProperties: false
+      required: ["email","password"]
+      properties:
+        email:
+          type: "string"
+          format: "email"
+          maxLength: 254
+        password:
+          type: "string"
+          format: "password"
+          minLength: 12
+          maxLength: 128
+    Token:
+      type: "object"
+      additionalProperties: false
+      required: ["csrfToken","registrationRestricted"]
+      properties:
+        csrfToken:
+          type: "string"
+        registrationRestricted:
+          type: "boolean"
+    Session:
+      type: "object"
+      additionalProperties: false
+      required: ["user","csrfToken"]
+      properties:
+        user:
+          $ref: "#/components/schemas/Profile"
+        csrfToken:
+          type: "string"
+    ProfileUpdate:
+      type: "object"
+      additionalProperties: false
+      properties:
+        displayName:
+          type: "string"
+          minLength: 1
+          maxLength: 60
+        presenceEnabled:
+          type: "boolean"
+        lastSeenEnabled:
+          type: "boolean"
+      minProperties: 1
+    Contact:
+      type: "object"
+      additionalProperties: false
+      required: ["id","user","state","incoming","blockedByMe"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        user:
+          $ref: "#/components/schemas/VisiblePerson"
+        state:
+          type: "string"
+          enum: ["Pending","Accepted","Declined"]
+        incoming:
+          type: "boolean"
+        blockedByMe:
+          type: "boolean"
+    Thread:
+      type: "object"
+      additionalProperties: false
+      required: ["id","type","name","muted","role","members","createdAt","revision"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        type:
+          type: "string"
+          enum: ["Direct","Group"]
+        name:
+          type: "string"
+          maxLength: 80
+        muted:
+          type: "boolean"
+        role:
+          $ref: "#/components/schemas/Role"
+        members:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Member"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        revision:
+          type: "integer"
+          minimum: 0
+        direct:
+          $ref: "#/components/schemas/VisiblePerson"
+    Summary:
+      type: "object"
+      additionalProperties: false
+      required: ["id","type","name","muted","role","members","createdAt","revision","preview","unreadCount","unreadDeadlines"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        type:
+          type: "string"
+          enum: ["Direct","Group"]
+        name:
+          type: "string"
+          maxLength: 80
+        muted:
+          type: "boolean"
+        role:
+          $ref: "#/components/schemas/Role"
+        members:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Member"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        revision:
+          type: "integer"
+          minimum: 0
+        direct:
+          $ref: "#/components/schemas/VisiblePerson"
+        preview:
+          anyOf:
+            -
+              type: "object"
+              additionalProperties: false
+              required: ["id","text","createdAt","expiresAt"]
+              properties:
+                id:
+                  $ref: "#/components/schemas/ObjectId"
+                text:
+                  type: "string"
+                  maxLength: 120
+                createdAt:
+                  type: "string"
+                  format: "date-time"
+                expiresAt:
+                  type: "string"
+                  format: "date-time"
+            -
+              type: "null"
+        unreadCount:
+          type: "integer"
+          minimum: 0
+        unreadDeadlines:
+          type: "array"
+          items:
+            type: "string"
+            format: "date-time"
+    Invite:
+      type: "object"
+      additionalProperties: false
+      required: ["id","name","inviter","expiresAt"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        name:
+          type: "string"
+        inviter:
+          $ref: "#/components/schemas/Person"
+        expiresAt:
+          type: "string"
+          format: "date-time"
+    Identifier:
+      type: "object"
+      additionalProperties: false
+      required: ["id"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+    UserReference:
+      type: "object"
+      additionalProperties: false
+      required: ["userId"]
+      properties:
+        userId:
+          $ref: "#/components/schemas/ObjectId"
+    Group:
+      type: "object"
+      additionalProperties: false
+      required: ["name"]
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 80
+    GroupUpdate:
+      type: "object"
+      additionalProperties: false
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 80
+        muted:
+          type: "boolean"
+      minProperties: 1
+    RoleUpdate:
+      type: "object"
+      additionalProperties: false
+      required: ["role"]
+      properties:
+        role:
+          type: "string"
+          enum: ["Admin","Member"]
+    Message:
+      type: "object"
+      additionalProperties: false
+      required: ["id","conversationId","senderId","content","revision","createdAt","expiresAt"]
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        conversationId:
+          $ref: "#/components/schemas/ObjectId"
+        senderId:
+          $ref: "#/components/schemas/ObjectId"
+        content:
+          type: "string"
+          maxLength: 2000
+        revision:
+          type: "integer"
+          minimum: 0
+        createdAt:
+          type: "string"
+          format: "date-time"
+        expiresAt:
+          type: "string"
+          format: "date-time"
+        replyToId:
+          $ref: "#/components/schemas/ObjectId"
+        replyExpiresAt:
+          type: "string"
+          format: "date-time"
+        delivered:
+          type: "boolean"
+        read:
+          type: "boolean"
+        deliveredCount:
+          type: "integer"
+          minimum: 0
+        readCount:
+          type: "integer"
+          minimum: 0
+        recipientCount:
+          type: "integer"
+          minimum: 0
+    MessagePage:
+      type: "object"
+      additionalProperties: false
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Message"
+        nextCursor:
+          anyOf:
+            -
+              type: "string"
+            -
+              type: "null"
+    ConversationPage:
+      type: "object"
+      additionalProperties: false
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Summary"
+        nextCursor:
+          anyOf:
+            -
+              type: "string"
+            -
+              type: "null"
+    Error:
+      type: "object"
+      additionalProperties: false
+      required: ["error","serverNow"]
+      properties:
+        error:
+          type: "object"
+          additionalProperties: false
+          required: ["code","message","requestId"]
+          properties:
+            code:
+              type: "string"
+            message:
+              type: "string"
+            requestId:
+              type: "string"
+              format: "uuid"
+        serverNow:
+          type: "string"
+          format: "date-time"

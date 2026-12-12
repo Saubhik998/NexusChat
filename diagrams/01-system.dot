@@ -1,0 +1,9 @@
+digraph G {
+graph [rankdir=LR,bgcolor="white",pad=.3,label="NexusChat | Architecture",labelloc=t,fontsize=22,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#eef2ff",color="#6366f1",fontname="Arial",margin=.16];
+edge [color="#64748b",fontname="Arial",fontsize=10];
+
+A [label="Browser A"]; B [label="Browser B"]; F [label="React + TypeScript"]; E [label="Express REST API"]; S [label="Socket.IO server"]; M [label="Shared application services\nAuth • Contacts • Chats"]; D [shape=cylinder,label="MongoDB Atlas or local\nTTL on messages",fillcolor="#dcfce7"];
+A -> F; B -> F; F -> E [dir=both,label="HTTPS"]; F -> S [dir=both,label="WSS"]; E -> M; S -> M; M -> D [dir=both,label="Mongoose"];
+
+}

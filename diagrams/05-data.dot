@@ -1,0 +1,8 @@
+digraph G {
+graph [rankdir=LR,bgcolor="white",pad=.3,label="MongoDB | Persistent vs temporary",labelloc=t,fontsize=22,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#eef2ff",color="#6366f1",fontname="Arial",margin=.16];
+edge [color="#64748b",fontname="Arial",fontsize=10];
+
+U [label="users\nUnique username/email"]; C [label="contacts\nUnique pair"]; G [label="conversations\nMembers + group invites"]; S [label="sessions\n8-hour absolute limit"]; M [label="messages\nText, reply IDs and receipts\nTTL expiresAt, history + retry indexes",fillcolor="#fef3c7"]; U -> C; U -> G; S -> U; M -> G; M -> U;
+
+}

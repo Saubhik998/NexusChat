@@ -1,0 +1,39 @@
+name: Publish tested release
+on:
+  workflow_dispatch:
+    inputs:
+      local_tests_passed:
+        description: Native and container acceptance tests passed
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  frontend:
+    if: inputs.local_tests_passed && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/frontend-ci.yml
+  backend:
+    if: inputs.local_tests_passed && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/backend-ci.yml
+  integration:
+    if: inputs.local_tests_passed && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/integration-ci.yml
+  publish:
+    if: inputs.local_tests_passed && github.ref == 'refs/heads/main'
+    needs: [frontend, backend, integration]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          image="ghcr.io/$owner/nexuschat:sha-$GITHUB_SHA"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -f Dockerfile.render -t "$image" .
+          docker push "$image"

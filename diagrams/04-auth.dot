@@ -1,0 +1,9 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.3,label="Account, session and access",labelloc=t,fontsize=22,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#eef2ff",color="#6366f1",fontname="Arial",margin=.16];
+edge [color="#64748b",fontname="Arial",fontsize=10];
+
+Reg [label="Register username/email/password"]; Hash [label="Validate and Argon2id hash"]; User [label="Unique Mongo user"]; Log [label="Log in; validate password"]; Sess [label="Regenerate session / HttpOnly cookie"]; Socket [label="Socket handshake + Origin + CSRF"]; Access [shape=diamond,label="Current membership / contact allowed?"]; Deny [label="Deny",fillcolor="#fee2e2"]; Chat [label="Private messaging",fillcolor="#dcfce7"]; Out [label="Logout / revoke / disconnect"];
+Reg -> Hash -> User -> Sess; User -> Log -> Sess; Sess -> Socket -> Access; Access -> Deny [label="No"]; Access -> Chat [label="Yes"]; Chat -> Out;
+
+}

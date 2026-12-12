@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: nexuschat
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health/ready
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: REGISTRATION_CODE
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        sync: false
